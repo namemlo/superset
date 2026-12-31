@@ -32,9 +32,7 @@ import {
 import {
   Button,
   Constants,
-  Divider,
   Tooltip,
-  Select,
 } from '@superset-ui/core/components';
 import ControlHeader from 'src/explore/components/ControlHeader';
 import { Icons } from '@superset-ui/core/components/Icons';
@@ -42,25 +40,9 @@ import { useDebouncedEffect } from 'src/explore/exploreUtils';
 import { noOp } from 'src/utils/common';
 import ControlPopover from '../ControlPopover/ControlPopover';
 
-import { DateFilterControlProps, FrameType } from './types';
-import {
-  DateFilterTestKey,
-  FRAME_OPTIONS,
-  guessFrame,
-  useDefaultTimeFilter,
-} from './utils';
-import {
-  CommonFrame,
-  CalendarFrame,
-  CustomFrame,
-  AdvancedFrame,
-  DateLabel,
-} from './components';
-import { CurrentCalendarFrame } from './components/CurrentCalendarFrame';
-
-const StyledRangeType = styled(Select)`
-  width: 272px;
-`;
+import { DateFilterControlProps } from './types';
+import { DateFilterTestKey, guessFrame, useDefaultTimeFilter } from './utils';
+import { AdvancedFrame, DateLabel } from './components';
 
 const ContentStyleWrapper = styled.div`
   ${({ theme }) => css`
@@ -100,6 +82,7 @@ const ContentStyleWrapper = styled.div`
     }
 
     .footer {
+      margin-top: 16px;
       text-align: right;
     }
   `}
@@ -155,7 +138,6 @@ export default function DateFilterLabel(props: DateFilterControlProps) {
 
   const [show, setShow] = useState<boolean>(false);
   const guessedFrame = useMemo(() => guessFrame(value), [value]);
-  const [frame, setFrame] = useState<FrameType>(guessedFrame);
   const [lastFetchedTimeRange, setLastFetchedTimeRange] = useState(value);
   const [timeRangeValue, setTimeRangeValue] = useState(value);
   const [validTimeRange, setValidTimeRange] = useState<boolean>(false);
@@ -244,14 +226,12 @@ export default function DateFilterLabel(props: DateFilterControlProps) {
 
   function onOpen() {
     setTimeRangeValue(value);
-    setFrame(guessedFrame);
     setShow(true);
     onOpenPopover();
   }
 
   function onHide() {
     setTimeRangeValue(value);
-    setFrame(guessedFrame);
     setShow(false);
     onClosePopover();
   }
@@ -264,54 +244,14 @@ export default function DateFilterLabel(props: DateFilterControlProps) {
     }
   };
 
-  function onChangeFrame(value: FrameType) {
-    if (value === NO_TIME_RANGE) {
-      setTimeRangeValue(NO_TIME_RANGE);
-    }
-    setFrame(value);
-  }
-
   const overlayContent = (
     <ContentStyleWrapper>
-      <div className="control-label">{t('Range type')}</div>
-      <StyledRangeType
-        ariaLabel={t('Range type')}
-        options={FRAME_OPTIONS}
-        value={frame}
-        onChange={onChangeFrame}
+      <AdvancedFrame
+        value={timeRangeValue}
+        onChange={setTimeRangeValue}
+        isOverflowingFilterBar={isOverflowingFilterBar}
       />
-      {frame !== 'No filter' && <Divider />}
-      {frame === 'Common' && (
-        <CommonFrame value={timeRangeValue} onChange={setTimeRangeValue} />
-      )}
-      {frame === 'Calendar' && (
-        <CalendarFrame value={timeRangeValue} onChange={setTimeRangeValue} />
-      )}
-      {frame === 'Current' && (
-        <CurrentCalendarFrame
-          value={timeRangeValue}
-          onChange={setTimeRangeValue}
-        />
-      )}
-      {frame === 'Advanced' && (
-        <AdvancedFrame value={timeRangeValue} onChange={setTimeRangeValue} />
-      )}
-      {frame === 'Custom' && (
-        <CustomFrame
-          value={timeRangeValue}
-          onChange={setTimeRangeValue}
-          isOverflowingFilterBar={isOverflowingFilterBar}
-        />
-      )}
-      {frame === 'No filter' && <div data-test={DateFilterTestKey.NoFilter} />}
-      <Divider />
       <div>
-        <div className="section-title">{t('Actual time range')}</div>
-        {validTimeRange && (
-          <div>
-            {evalResponse === 'No filter' ? t('No filter') : evalResponse}
-          </div>
-        )}
         {!validTimeRange && (
           <IconWrapper className="warning">
             <Icons.ExclamationCircleOutlined iconColor={theme.colorError} />
@@ -319,7 +259,6 @@ export default function DateFilterLabel(props: DateFilterControlProps) {
           </IconWrapper>
         )}
       </div>
-      <Divider />
       <div className="footer">
         <Button
           buttonStyle="secondary"
@@ -352,8 +291,7 @@ export default function DateFilterLabel(props: DateFilterControlProps) {
       content={overlayContent}
       title={
         <IconWrapper>
-          <Icons.EditOutlined />
-          <span className="text">{t('Edit time range')}</span>
+          <span className="text">{t('Date Range')}</span>
         </IconWrapper>
       }
       defaultOpen={show}

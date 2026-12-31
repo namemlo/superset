@@ -19,26 +19,27 @@
 import { render, screen, userEvent } from 'spec/helpers/testing-library';
 import { AdvancedFrame } from '../components';
 
-test('renders with default props', () => {
-  render(<AdvancedFrame onChange={jest.fn()} value="Last week" />);
-  expect(screen.getByText('Configure Advanced Time Range')).toBeInTheDocument();
-});
-
-test('render with empty value', () => {
+test('shows only a start and an end calendar', () => {
   render(<AdvancedFrame onChange={jest.fn()} value="" />);
-  expect(screen.getByText('Configure Advanced Time Range')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Start date')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('End date')).toBeInTheDocument();
+  expect(screen.getAllByRole('textbox')).toHaveLength(2);
 });
 
-test('triggers since onChange', () => {
-  const onChange = jest.fn();
-  render(<AdvancedFrame onChange={onChange} value="Next week" />);
-  userEvent.type(screen.getAllByRole('textbox')[0], 'Last week');
-  expect(onChange).toHaveBeenCalled();
-});
-
-test('triggers until onChange', () => {
+test('sends the start day at midnight and keeps the end', async () => {
   const onChange = jest.fn();
   render(<AdvancedFrame onChange={onChange} value="today : tomorrow" />);
-  userEvent.type(screen.getAllByRole('textbox')[1], 'dayAfterTomorrow');
-  expect(onChange).toHaveBeenCalled();
+  const input = screen.getByPlaceholderText('Start date');
+  await userEvent.click(input);
+  await userEvent.type(input, '2026-12-01{enter}');
+  expect(onChange).toHaveBeenLastCalledWith('2026-12-01T00:00:00 : tomorrow');
+});
+
+test('includes the chosen end day in the range', async () => {
+  const onChange = jest.fn();
+  render(<AdvancedFrame onChange={onChange} value="today : tomorrow" />);
+  const input = screen.getByPlaceholderText('End date');
+  await userEvent.click(input);
+  await userEvent.type(input, '2026-12-31{enter}');
+  expect(onChange).toHaveBeenLastCalledWith('today : 2027-01-01T00:00:00');
 });

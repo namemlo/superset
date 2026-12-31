@@ -18,9 +18,10 @@
  */
 import { t } from '@apache-superset/core/translation';
 import { SEPARATOR } from '@superset-ui/core';
-import { Input, Icons, InfoTooltip } from '@superset-ui/core/components';
+import { Col, DatePicker, Row } from '@superset-ui/core/components';
+import type { Dayjs } from 'dayjs';
 import { FrameComponentProps } from 'src/explore/components/controls/DateFilterControl/types';
-import DateFunctionTooltip from './DateFunctionTooltip';
+import { DAYJS_FORMAT } from '../utils';
 
 function getAdvancedRange(value: string): string {
   if (value.includes(SEPARATOR)) {
@@ -50,38 +51,39 @@ export function AdvancedFrame(props: FrameComponentProps) {
     }
   }
 
+  const getPopupContainer = (triggerNode: HTMLElement) =>
+    props.isOverflowingFilterBar
+      ? (triggerNode.parentNode as HTMLElement)
+      : document.body;
+
+  // The range end is exclusive, so the chosen end day is sent as the next day.
   return (
-    <>
-      <div className="section-title">
-        {t('Configure Advanced Time Range ')}
-        <DateFunctionTooltip placement="rightBottom">
-          <Icons.InfoCircleOutlined />
-        </DateFunctionTooltip>
-      </div>
-      <div className="control-label">
-        {t('Start (inclusive)')}{' '}
-        <InfoTooltip
-          tooltip={t('Start date included in time range')}
-          placement="right"
+    <Row gutter={16}>
+      <Col span={12}>
+        <DatePicker
+          placeholder={t('Start date')}
+          getPopupContainer={getPopupContainer}
+          onChange={(date: Dayjs | null) => {
+            if (date) {
+              onChange('since', date.startOf('day').format(DAYJS_FORMAT));
+            }
+          }}
         />
-      </div>
-      <Input
-        key="since"
-        value={since}
-        onChange={e => onChange('since', e.target.value)}
-      />
-      <div className="control-label">
-        {t('End (exclusive)')}{' '}
-        <InfoTooltip
-          tooltip={t('End date excluded from time range')}
-          placement="right"
+      </Col>
+      <Col span={12}>
+        <DatePicker
+          placeholder={t('End date')}
+          getPopupContainer={getPopupContainer}
+          onChange={(date: Dayjs | null) => {
+            if (date) {
+              onChange(
+                'until',
+                date.add(1, 'day').startOf('day').format(DAYJS_FORMAT),
+              );
+            }
+          }}
         />
-      </div>
-      <Input
-        key="until"
-        value={until}
-        onChange={e => onChange('until', e.target.value)}
-      />
-    </>
+      </Col>
+    </Row>
   );
 }

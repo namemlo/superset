@@ -80,18 +80,18 @@ test('Open and close popover', () => {
   // click "Cancel"
   userEvent.click(screen.getByText(NO_TIME_RANGE));
   expect(defaultProps.onOpenPopover).toHaveBeenCalled();
-  expect(screen.getByText('Edit time range')).toBeInTheDocument();
+  expect(screen.getByText('Date Range')).toBeInTheDocument();
   userEvent.click(screen.getByText('CANCEL'));
   expect(defaultProps.onClosePopover).toHaveBeenCalled();
-  expect(screen.queryByText('Edit time range')).not.toBeInTheDocument();
+  expect(screen.queryByText('Date Range')).not.toBeInTheDocument();
 
   // click "Apply"
   userEvent.click(screen.getByText(NO_TIME_RANGE));
   expect(defaultProps.onOpenPopover).toHaveBeenCalled();
-  expect(screen.getByText('Edit time range')).toBeInTheDocument();
+  expect(screen.getByText('Date Range')).toBeInTheDocument();
   userEvent.click(screen.getByText('APPLY'));
   expect(defaultProps.onClosePopover).toHaveBeenCalled();
-  expect(screen.queryByText('Edit time range')).not.toBeInTheDocument();
+  expect(screen.queryByText('Date Range')).not.toBeInTheDocument();
 });
 
 test('DateFilter popover should attach to document.body when not overflowing', () => {

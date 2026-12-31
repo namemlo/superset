@@ -276,6 +276,14 @@ USER superset
 CMD ["/app/docker/entrypoints/docker-ci.sh"]
 
 ######################################################################
+# EMLO image - lean + PostgreSQL driver
+######################################################################
+FROM lean AS emlo
+USER root
+RUN uv pip install .[postgres]
+USER superset
+
+######################################################################
 # Showtime image - lean + DuckDB for examples database
 ######################################################################
 FROM lean AS showtime
