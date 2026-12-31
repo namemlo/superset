@@ -71,7 +71,9 @@ test('DateFilter should be applied the global config time_filter from the store'
   expect(screen.getByText('Last week')).toBeInTheDocument();
 
   userEvent.click(screen.getByText('Last week'));
-  expect(screen.getByTestId(DateFilterTestKey.CommonFrame)).toBeInTheDocument();
+  // only the two calendars are offered, whatever the saved range is
+  expect(screen.getByPlaceholderText('Start date')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('End date')).toBeInTheDocument();
 });
 
 test('Open and close popover', () => {
