@@ -1,0 +1,47 @@
+# Builds the EMLO Superset image for arm64 servers.
+# This repository is public: never add registry logins or other secrets here.
+name: EMLO image
+
+on:
+  push:
+    branches: ["emlo/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  date-picker-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: superset-frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: superset-frontend/.nvmrc
+      - run: npm ci
+      - run: npm run test -- src/explore/components/controls/DateFilterControl
+
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --target emlo -t emlo-remittance-superset:arm-6.1.0 .
+      - name: Check the image
+        run: |
+          docker image inspect emlo-remittance-superset:arm-6.1.0 --format '{{.Architecture}} {{.Size}}'
+          docker run --rm --entrypoint python emlo-remittance-superset:arm-6.1.0 -c "import psycopg2, superset; print(psycopg2.__version__)"
+      - run: docker save emlo-remittance-superset:arm-6.1.0 | zstd -T0 -10 -o superset.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: superset-arm64
+          path: superset.tar.zst
+          compression-level: 0
+          retention-days: 7
